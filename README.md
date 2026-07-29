@@ -49,7 +49,7 @@ const csv = @import("csv_parser");
 
 ### Use as a Zig Package
 
-Once this repo is tagged, consumers can add it with Zig's package manager:
+Consumers can add the tagged v0.1.0 release with Zig's package manager:
 
 ```sh
 zig fetch --save git+https://github.com/Tom-R-Main/Zig-CSV-Parser.git#v0.1.0

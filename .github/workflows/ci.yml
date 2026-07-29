@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+      - name: Check formatting
+        run: zig fmt --check csv_parser.zig bench.zig build.zig examples/basic.zig examples/streaming.zig
+      - name: Run tests
+        run: zig build test --summary all
+      - name: Run optimized tests
+        run: zig test -O ReleaseFast csv_parser.zig
+      - name: Build package and examples
+        run: |
+          zig build --summary all
+          zig build examples --summary all
+      - name: Smoke-test benchmark harness
+        run: zig build bench -- --synthetic-rows 1000
